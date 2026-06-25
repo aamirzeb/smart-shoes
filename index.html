@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Shoes Calculator</title>
+
+<style>
+:root {
+  --bg: #0d0f14;
+  --btn: #2c2f36;
+  --op: #3b3f4a;
+  --equal: #d3b5d8;
+  --text: #f1f5f9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui;
+  background: var(--bg);
+  color: var(--text);
+  height: 100dvh;
+}
+
+/* APP */
+.app {
+  max-width: 420px;
+  height: 100dvh;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* DISPLAY */
+.display {
+  height: 50%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* TEXT */
+.expr {
+  text-align: right;
+  opacity: 0.6;
+  font-size: 18px;
+}
+
+.result {
+  text-align: right;
+  font-size: 42px;
+  font-weight: 500;
+}
+
+/* QR AREA */
+.qrBox {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  margin-top: 10px;
+}
+
+.brand {
+  margin-bottom: 8px;
+  font-size: 18px;
+  letter-spacing: 1px;
+  font-weight: 600;
+  color: #facc15;
+}
+
+.qrBox img {
+  width: 220px;
+  max-width: 75%;
+  border-radius: 12px;
+  padding: 6px;
+  background: white;
+}
+
+.amountText {
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+/* GRID */
+.grid {
+  height: 50%;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 8px;
+}
+
+/* BUTTON */
+button {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: none;
+  font-size: 20px;
+  background: var(--btn);
+  color: white;
+  transition: 0.1s;
+}
+
+button:active {
+  transform: scale(0.92);
+}
+
+.op { background: var(--op); }
+.equal { background: var(--equal); color: black; }
+.clear { background: #ef4444; }
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- DISPLAY -->
+  <div class="display">
+    <div class="expr" id="expr"></div>
+    <div class="result" id="res">0</div>
+
+    <!-- QR AREA -->
+    <div class="qrBox" id="qrBox">
+      <div class="brand">Smart Shoes</div>
+      <img id="qr">
+      <div class="amountText" id="amountText"></div>
+    </div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="grid">
+    <button class="clear" onclick="clearAll()">AC</button>
+    <button class="op" onclick="append('(')">(</button>
+    <button class="op" onclick="append('%')">%</button>
+    <button class="op" onclick="append('/')">÷</button>
+
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button class="op" onclick="append('*')">×</button>
+
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button class="op" onclick="append('-')">−</button>
+
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+    <button class="op" onclick="append('+')">+</button>
+
+    <button onclick="append('0')">0</button>
+    <button onclick="append('.')">.</button>
+    <button onclick="back()">⌫</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+
+</div>
+
+<script>
+let exp = "";
+
+/* INPUT */
+function append(v){
+  exp += v;
+  update();
+}
+
+function back(){
+  exp = exp.slice(0,-1);
+  update();
+}
+
+function clearAll(){
+  exp = "";
+  document.getElementById("qrBox").style.display = "none";
+  update();
+}
+
+/* UPDATE */
+function update(){
+  document.getElementById("expr").innerText = exp;
+  try{
+    let r = eval(exp);
+    document.getElementById("res").innerText = r || 0;
+  }catch{
+    document.getElementById("res").innerText = "";
+  }
+}
+
+/* CALCULATE */
+function calculate(){
+  try{
+    let r = eval(exp);
+    document.getElementById("res").innerText = r;
+
+    if(r > 0){
+let upi = `upi://pay?pa=kashifraja.ckp-4@okaxis&pn=Smart Shoes&am=${r}&cu=INR`;
+      document.getElementById("qr").src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(upi);
+
+      document.getElementById("amountText").innerText = "Pay ₹" + r;
+      document.getElementById("qrBox").style.display = "flex";
+    }
+
+  }catch{
+    document.getElementById("res").innerText = "Error";
+  }
+}
+</script>
+
+</body>
+</html>
